@@ -1,98 +1,179 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useState } from "react";
+import { StyleSheet, Text, View, TouchableOpacity } from "react-native";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+export default function Page() {
+  const [display, setDisplay] = useState("");
 
-export default function HomeScreen() {
+  function press(val: string) {
+    setDisplay(display + val);
+  }
+
+  function clearDisplay() {
+    setDisplay("");
+  }
+
+  function back() {
+    setDisplay(display.slice(0, -1));
+  }
+
+  function equal() {
+    try {
+      let result = eval(display);
+      setDisplay(String(result));
+    } catch {
+      setDisplay("Error");
+    }
+  }
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <View style={styles.container}>
+      <Text style={styles.title}>nyamoita</Text>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      <View style={styles.screenBox}>
+        <Text style={styles.screen}>{display || "0"}</Text>
+      </View>
+
+      <View style={styles.pad}>
+        {["C", "⌫", "%", "/"].map((b) => (
+          <Button
+            key={b}
+            label={b}
+            type="func"
+            onPress={() =>
+              b === "C"
+                ? clearDisplay()
+                : b === "⌫"
+                ? back()
+                : press(b)
+            }
+          />
+        ))}
+
+        {["7", "8", "9", "*"].map((b) => (
+          <Button
+            key={b}
+            label={b}
+            type={/\d/.test(b) ? "num" : "op"}
+            onPress={() => press(b)}
+          />
+        ))}
+
+        {["4", "5", "6", "-"].map((b) => (
+          <Button
+            key={b}
+            label={b}
+            type={/\d/.test(b) ? "num" : "op"}
+            onPress={() => press(b)}
+          />
+        ))}
+
+        {["1", "2", "3", "+"].map((b) => (
+          <Button
+            key={b}
+            label={b}
+            type={/\d/.test(b) ? "num" : "op"}
+            onPress={() => press(b)}
+          />
+        ))}
+
+        <Button label="0" wide onPress={() => press("0")} />
+        <Button label="." onPress={() => press(".")} />
+        <Button label="=" type="equal" onPress={equal} />
+      </View>
+    </View>
+  );
+}
+
+function Button({
+  label,
+  type,
+  wide,
+  onPress,
+}: {
+  label: string;
+  type?: string;
+  wide?: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <TouchableOpacity
+      style={[
+        styles.btn,
+        wide && { flex: 2 },
+        type === "op" && styles.op,
+        type === "func" && styles.func,
+        type === "equal" && styles.equal,
+      ]}
+      onPress={onPress}
+    >
+      <Text style={styles.btnTxt}>{label}</Text>
+    </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: {
+    flex: 1,
+    backgroundColor: "#0F172A",
+    paddingHorizontal: 16,
+    paddingTop: 60,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+
+  title: {
+    fontSize: 28,
+    color: "white",
+    fontWeight: "700",
+    marginBottom: 25,
+    textAlign: "center",
+    letterSpacing: 1,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+
+  screenBox: {
+    backgroundColor: "#1E293B",
+    height: 110,
+    borderRadius: 16,
+    paddingHorizontal: 20,
+    justifyContent: "center",
+    marginBottom: 25,
   },
-});
+
+  screen: {
+    color: "white",
+    fontSize: 42,
+    fontWeight: "500",
+    textAlign: "right",
+  },
+
+  pad: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 10,
+    justifyContent: "center",
+  },
+
+  btn: {
+    backgroundColor: "#334155",
+    width: "22%",
+    paddingVertical: 18,
+    borderRadius: 12,
+    alignItems: "center",
+  },
+
+  func: {
+    backgroundColor: "#475569",
+  },
+
+  op: {
+    backgroundColor: "#7C3AED",
+  },
+
+  equal: {
+    backgroundColor: "#22C55E",
+  },
+
+  btnTxt: {
+    fontSize: 22,
+    color: "white",
+    fontWeight: "bold",
+  },
+}); 
